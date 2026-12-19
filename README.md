@@ -1,58 +1,57 @@
 # Rasio Statistik Pemain FIFA
 
-Proyek Tugas Besar Analisis Kompleksitas Algoritma ini menggunakan algoritma Euclidean untuk menyederhanakan rasio statistik pemain sepak bola. Website dibuat dengan PHP dan Laravel.
+Website ini dibuat untuk Tugas Besar Analisis Kompleksitas Algoritma. Pengguna dapat menyederhanakan rasio dengan FPB Euclidean, membandingkan atribut dua pemain dari CSV, dan melihat hasil pengukuran metode iteratif serta rekursif. Aplikasi menggunakan PHP dan Laravel.
 
-## Fitur
+## Menggunakan website
 
-- Menghitung FPB (GCD) dan menyederhanakan dua bilangan bulat nonnegatif.
-- Memilih metode Euclidean iteratif atau rekursif.
-- Membandingkan rasio dua pemain berdasarkan atribut dari CSV.
-- Mengukur waktu eksekusi kedua metode menggunakan pasangan bilangan Fibonacci.
+1. Pada tab **Hitung rasio**, masukkan dua bilangan bulat nonnegatif dan pilih metode. Contohnya, `84 : 60` disederhanakan menjadi `7 : 5` dengan FPB 12.
+2. Pada tab **Data pemain**, pilih atau seret file CSV berukuran maksimal 15 MB. Pilih kolom nama, dua kolom angka, dan dua pemain, lalu jalankan perbandingan. Kolom angka harus berisi bilangan bulat nonnegatif.
+3. Pada tab **Benchmark**, pilih indeks maksimum 8–40 dan jalankan pengukuran. Grafik dan tabel menampilkan waktu rata-rata per panggilan dalam milidetik. Hasil dapat berubah sesuai beban perangkat.
 
-## Cara kerja
+CSV dibaca di browser. Nilai pemain yang dipilih dikirim ke Laravel untuk dihitung.
 
-Algoritma Euclidean menghitung sisa pembagian `a % b`, lalu mengganti pasangan `(a, b)` dengan `(b, a % b)` sampai `b` bernilai nol. Nilai `a` terakhir adalah FPB. Misalnya, rasio `84 : 60` memiliki FPB 12 sehingga menjadi `7 : 5`.
+## Algoritma Euclidean
 
-Versi iteratif menggunakan perulangan `while`. Versi rekursif memanggil fungsi yang sama dengan pasangan baru hingga mencapai kondisi dasar. Untuk bilangan positif, kompleksitas waktu keduanya adalah `O(log(min(a, b)))`. Versi rekursif juga menggunakan ruang tumpukan untuk pemanggilan fungsi.
+Selama `b` belum nol, pasangan `(a, b)` diganti dengan `(b, a % b)`. Setelah `b` nol, nilai `a` adalah FPB. Kedua bilangan dibagi dengan FPB untuk memperoleh rasio paling sederhana. Pasangan `0 : 0` tidak memiliki rasio yang terdefinisi.
 
-## Dataset
+Metode iteratif mengulang langkah tersebut dengan `while`. Metode rekursif memanggil fungsi yang sama sampai mencapai kondisi dasar `b = 0`. Untuk masukan positif, kompleksitas waktu keduanya `O(log(min(a, b)))`, dengan jumlah langkah konstan untuk kasus batas seperti `min(a, b) = 1`. Versi rekursif juga memakai tumpukan pemanggilan fungsi.
 
-Folder `data-pertandingan/` berisi CSV FIFA17, FIFA18, FIFA19, FIFA21, FIFA22, dan FIFA23. Sumber dataset yang digunakan sebagai rujukan proyek adalah [FIFA Player Stats Database di Kaggle](https://www.kaggle.com/datasets/bryanb/fifa-player-stats-database). Periksa ketentuan penggunaan dataset pada halaman sumber sebelum mendistribusikannya.
+## Menjalankan secara lokal
 
-## Menjalankan proyek
-
-Siapkan PHP 8.3 atau lebih baru, Composer, dan ekstensi PHP yang dibutuhkan Laravel. Konfigurasi bawaan proyek memakai SQLite, jadi pastikan ekstensi `pdo_sqlite` aktif. Node.js dan npm diperlukan jika ingin membangun aset Vite.
-
-Di terminal VS Code, buka folder yang berisi `artisan` dan `composer.json`, lalu jalankan perintah berikut di PowerShell.
+Siapkan PHP 8.3 atau lebih baru yang kompatibel dengan Laravel pada `composer.lock`, Composer, dan ekstensi PHP Laravel termasuk `pdo_sqlite`. Buka terminal di folder yang berisi `artisan` dan `composer.json`.
 
 ```powershell
 composer install
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 php artisan key:generate
-New-Item -ItemType File -Path database/database.sqlite -ErrorAction SilentlyContinue
+if (!(Test-Path database/database.sqlite)) { New-Item -ItemType File database/database.sqlite }
 php artisan migrate
 php artisan serve
 ```
 
-Jika `.env` atau `database/database.sqlite` sudah ada, lewati perintah yang membuat file tersebut agar konfigurasi dan data lama tetap tersimpan. Buka alamat yang muncul di terminal, biasanya `http://127.0.0.1:8000`. Tekan `Ctrl + C` untuk menghentikan server.
+Jalankan `key:generate` saat menyiapkan `.env` baru. Jika `.env` lama sudah memiliki `APP_KEY`, lewati langkah itu agar kunci tetap sama. Langkah SQLite berlaku untuk konfigurasi bawaan `.env.example`.
 
-Jika aset Vite diperlukan, jalankan `npm install` dan `npm run build` dari folder proyek.
+Buka alamat yang muncul di terminal, biasanya `http://127.0.0.1:8000`. Tekan `Ctrl + C` untuk menghentikan server. Tampilan utama memakai CSS dan JavaScript di `public/`. Jika ingin membangun aset Vite bawaan Laravel, jalankan `npm install` dan `npm run build`.
 
-## Struktur utama
+## Struktur proyek
 
 ```text
-app/Http/Controllers/RatioController.php  Logika FPB, validasi, dan benchmark
-routes/web.php                         Rute halaman dan permintaan
-resources/views/home.blade.php         Tampilan utama
-public/css/football.css                Gaya tampilan
-public/js/football.js                  Interaksi CSV dan grafik
-data-pertandingan/                     Dataset CSV
+app/Http/Controllers/RatioController.php  Perhitungan, validasi, dan benchmark
+routes/web.php                           Rute halaman dan permintaan
+resources/views/home.blade.php           Halaman utama
+public/css/football.css                  Gaya halaman
+public/js/football.js                     Tab, pembacaan CSV, dan grafik
+data-pertandingan/                       Berkas CSV
 ```
 
-Halaman utama memerlukan `resources/views/home.blade.php`. Jika file tampilan dan asetnya belum tersedia di salinan proyek, salin atau gabungkan perubahan frontend terlebih dahulu sebelum membuka halaman utama.
+Folder dataset memuat CSV FIFA17 hingga FIFA23. Rujukan dataset proyek adalah [FIFA Player Stats Database di Kaggle](https://www.kaggle.com/datasets/bryanb/fifa-player-stats-database). Periksa ketentuan sumber sebelum mendistribusikan data.
 
 ## Pengujian
 
-Jalankan pengujian yang tersedia dengan `php artisan test`. Untuk mencoba perhitungan secara manual, masukkan `84` dan `60`, lalu periksa apakah hasilnya `7 : 5` dengan FPB 12 pada kedua metode.
+```powershell
+php artisan test
+```
 
-Jangan unggah `.env` atau kredensial lokal ke GitHub. Dependensi seperti `vendor/` dapat dipasang kembali dengan Composer.
+Untuk memeriksa hasil secara manual, coba `84` dan `60` pada kedua metode. Keduanya seharusnya menghasilkan FPB 12 dan rasio `7 : 5`.
+
+Jangan unggah `.env`, kredensial, atau database lokal. Folder `vendor/` dapat dipasang kembali dengan Composer.
